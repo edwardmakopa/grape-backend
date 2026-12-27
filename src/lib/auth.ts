@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { expo } from "@better-auth/expo";
 import { prisma } from "./prisma";
 
 export const auth = betterAuth({
@@ -11,6 +12,8 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
+
+  plugins: [expo()],
 
   emailAndPassword: {
     enabled: true,
@@ -28,7 +31,15 @@ export const auth = betterAuth({
   },
 
   trustedOrigins: [
-    "http://localhost:8081",
-    "http://localhost:3000",
+    "grape://",
+    ...(process.env.NODE_ENV === "development"
+      ? [
+          "http://localhost:8081",
+          "http://localhost:3000",
+          "exp://",
+          "exp://**",
+          "exp://192.168.*.*:*/**",
+        ]
+      : []),
   ],
 });
